@@ -1,0 +1,9 @@
+.git
+**/.DS_Store
+angular/node_modules
+angular/dist
+angular/.angular
+angular/coverage
+spring/target
+spring/application-local.properties
+spring/.mvn/wrapper/maven-wrapper.jar

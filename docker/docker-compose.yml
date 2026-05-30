@@ -1,0 +1,54 @@
+name: productos-financieros-examen
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: productos-financieros-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: productos_financieros
+      MYSQL_USER: gapsi
+      MYSQL_PASSWORD: gapsi
+      MYSQL_ROOT_PASSWORD: root
+      TZ: America/Guayaquil
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/spring.Dockerfile
+    container_name: productos-financieros-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/productos_financieros?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: gapsi
+      SPRING_DATASOURCE_PASSWORD: gapsi
+      APP_CORS_ALLOWED_ORIGINS: http://localhost:4200,http://127.0.0.1:4200
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/angular.Dockerfile
+    container_name: productos-financieros-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  mysql-data:

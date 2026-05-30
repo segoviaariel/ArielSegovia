@@ -1,0 +1,34 @@
+# Maven / Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs
+*.log
+logs/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime / temporary files
+*.tmp
+*.swp
+*.swo
+
+# Local environment files
+.env
+.env.*
+!.env.example
+application-local.properties
+credentials/

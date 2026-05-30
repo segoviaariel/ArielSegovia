@@ -1,0 +1,8 @@
+.git
+**/.DS_Store
+spring/target
+angular/dist
+angular/node_modules
+angular/.angular
+angular/.firebase
+angular/coverage

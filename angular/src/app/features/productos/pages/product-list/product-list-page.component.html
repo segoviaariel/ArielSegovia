@@ -1,0 +1,94 @@
+<app-page-shell
+  title="Productos Financieros"
+  eyebrow="Banco"
+  summary="Administra los productos financieros disponibles en la institucion.">
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <p class="section-kicker">Productos</p>
+          <h2>Listado de productos</h2>
+        </div>
+        <div class="panel-actions">
+          <a class="button new-action" routerLink="/products/new">Agregar</a>
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="alert error">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="alert success">{{ successMessage() }}</p>
+      }
+
+      <app-search-table
+        title="Productos encontrados"
+        searchPlaceholder="Buscar por ID, nombre o descripcion..."
+        [total]="filteredProducts().length"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 20]"
+        [search]="search()"
+        [showClearFilters]="true"
+        [loading]="loading()"
+        [columns]="['Logo', 'Nombre del producto', 'Descripcion', 'Fecha liberacion', 'Fecha revision', 'Acciones']"
+        columnTemplate="84px minmax(180px, 1fr) minmax(220px, 1.4fr) 150px 150px 110px"
+        (searchChange)="onSearchChange($event)"
+        (clearFilters)="clearFilters()"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)">
+        <div class="table-list">
+          @if (loading()) {
+            <p class="empty">Cargando productos...</p>
+          } @else if (products().length === 0) {
+            <p class="empty">No hay productos financieros registrados.</p>
+          } @else if (filteredProducts().length === 0) {
+            <p class="empty">No hay productos para la busqueda ingresada.</p>
+          } @else {
+            @for (product of pagedProducts(); track trackProduct($index, product)) {
+              <article class="table-list-row">
+                <div>
+                  <span class="mobile-label">Logo</span>
+                  <img class="product-logo" [src]="product.logo" [alt]="product.name" />
+                </div>
+                <div class="product-cell">
+                  <div>
+                    <span class="mobile-label">Nombre</span>
+                    <strong>{{ product.name }}</strong>
+                    <small>ID: {{ product.id }}</small>
+                  </div>
+                </div>
+                <span><span class="mobile-label">Descripcion</span>{{ product.description }}</span>
+                <span><span class="mobile-label">Fecha liberacion</span>{{ product.date_release }}</span>
+                <span><span class="mobile-label">Fecha revision</span>{{ product.date_revision }}</span>
+                <div class="row-actions">
+                  <button class="button ghost small" type="button" (click)="toggleMenu(product.id)">...</button>
+                  @if (openedMenuId() === product.id) {
+                    <div class="dropdown">
+                      <button type="button" [routerLink]="['/products', product.id, 'edit']">Editar</button>
+                      <button class="danger-text" type="button" (click)="openDeleteConfirmation(product)">Eliminar</button>
+                    </div>
+                  }
+                </div>
+              </article>
+            }
+          }
+        </div>
+      </app-search-table>
+    </section>
+
+    @if (productToDelete(); as product) {
+      <div class="dialog-backdrop" role="presentation" (click)="closeDeleteConfirmation()">
+        <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title" (click)="$event.stopPropagation()">
+          <p class="section-kicker">Confirmacion</p>
+          <h2 id="delete-title">Eliminar producto</h2>
+          <p>Estas seguro de eliminar el producto {{ product.name }}?</p>
+          <div class="dialog-actions">
+            <button class="button ghost" type="button" (click)="closeDeleteConfirmation()">Cancelar</button>
+            <button class="button danger" type="button" [disabled]="deleting()" (click)="deleteProduct()">Eliminar</button>
+          </div>
+        </section>
+      </div>
+    }
+  </div>
+</app-page-shell>

@@ -1,0 +1,89 @@
+<app-page-shell
+  [title]="isEdit() ? 'Editar Producto' : 'Agregar Producto'"
+  eyebrow="Banco"
+  summary="Completa la informacion requerida del producto financiero.">
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <p class="section-kicker">Formulario</p>
+          <h2>{{ isEdit() ? 'Editar producto financiero' : 'Registro de producto financiero' }}</h2>
+        </div>
+        <div class="panel-actions">
+          <a class="button ghost" routerLink="/products">Volver</a>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <p class="empty">Cargando producto...</p>
+      }
+
+      @if (errorMessage()) {
+        <p class="alert error form-message">{{ errorMessage() }}</p>
+      }
+
+      <form [formGroup]="productForm" (ngSubmit)="save()" class="stack-form">
+        <div class="form-field">
+          <label for="product-id">ID</label>
+          <input id="product-id" type="text" formControlName="id" minlength="3" maxlength="10" />
+          @if (productForm.controls.id.pending) {
+            <p class="field-help">Validando disponibilidad...</p>
+          }
+          @if (productForm.controls.id.touched && productForm.controls.id.invalid) {
+            <p class="field-error">El ID es obligatorio, debe tener entre 3 y 10 caracteres y no debe existir previamente.</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="product-name">Nombre</label>
+          <input id="product-name" type="text" formControlName="name" minlength="5" maxlength="100" />
+          @if (productForm.controls.name.touched && productForm.controls.name.invalid) {
+            <p class="field-error">El nombre es obligatorio y debe tener entre 5 y 100 caracteres.</p>
+          }
+        </div>
+
+        <div class="form-field full">
+          <label for="product-description">Descripcion</label>
+          <textarea id="product-description" formControlName="description" minlength="10" maxlength="200"></textarea>
+          @if (productForm.controls.description.touched && productForm.controls.description.invalid) {
+            <p class="field-error">La descripcion es obligatoria y debe tener entre 10 y 200 caracteres.</p>
+          }
+        </div>
+
+        <div class="form-field full">
+          <label for="product-logo">Logo</label>
+          <input id="product-logo" type="url" formControlName="logo" placeholder="https://..." />
+          @if (productForm.controls.logo.touched && productForm.controls.logo.invalid) {
+            <p class="field-error">El logo es obligatorio.</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="date-release">Fecha de liberacion</label>
+          <input id="date-release" type="date" formControlName="date_release" />
+          @if (productForm.controls.date_release.touched && productForm.controls.date_release.invalid) {
+            <p class="field-error">La fecha debe ser igual o posterior a la fecha actual.</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="date-revision">Fecha de revision</label>
+          <input id="date-revision" type="date" formControlName="date_revision" />
+          @if (productForm.controls.date_revision.touched && productForm.controls.date_revision.invalid) {
+            <p class="field-error">La fecha de revision es obligatoria.</p>
+          }
+          @if (showRevisionDateError()) {
+            <p class="field-error">Debe ser exactamente un anio posterior a la fecha de liberacion.</p>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button class="button ghost" type="button" (click)="resetForm()">Reiniciar</button>
+          <button class="button primary" type="submit" [disabled]="saving() || productForm.pending">
+            {{ isEdit() ? 'Actualizar' : 'Agregar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-page-shell>
